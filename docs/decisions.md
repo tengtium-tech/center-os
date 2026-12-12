@@ -2,18 +2,24 @@
 
 Newest first. Each entry: what was decided, why, and what would change it.
 
-## 2026-12-12: Free until just before opening
-Build and test on the developer's computer with free services (Neon free tier, Cloudflare Free plan and Tunnel, free AI allowance). The paid Cloudflare plan starts with the hosting test at the start of Step 8, about a month before opening.
-**Why:** nothing is spent before the system is ready.
-**Trade-off:** the hosting test moves from Step 1 to Step 8, so a Cloudflare problem would show up later. The code stays portable so a switch to "Cloudflare in front + server" doesn't require rewriting it.
-**Open:** whether the live system also stays free (Cloudflare Free + Brevo + Google Cloud Run with Neon, or an Oracle Always Free server; about ₱56 a month). Railway and Vercel ruled out: no usable free plan for a business C# server instead of Cloudflare Paid. Options compared in [costs.md](costs.md); decide before Step 8.
+## 2026-12-12: Host almost free: Google Cloud Run, Neon, Cloudflare Free, Brevo
+- **Server:** C# API container on Google Cloud Run, Singapore. Scales to zero; jobs started by Cloud Scheduler.
+- **Database:** PostgreSQL on Neon free tier, Singapore.
+- **Website, files, AI, spam protection:** Cloudflare Free. A Worker serves the React build and forwards `/api` to Cloud Run; R2 for files; Workers AI through AI Gateway; Turnstile.
+- **Email:** Brevo free plan.
+- **Cost:** about ₱56 a month (domain only) for one center, plus PayMongo fees on online payments.
+**Why:** the owner wants it as free as possible, during building and when live.
+**Ruled out:** Railway (free plan too small), Vercel (free plan non-commercial only), Render (1-minute wake-up), Azure F1 (daily CPU cap), Cloudflare Paid (about ₱1,250 to ₱2,500 a month), Oracle free server (we'd maintain it; idle reclaim risk). Comparison in [costs.md](costs.md).
+**Trade-offs:** the first visit after a quiet period takes a few seconds; Brevo free adds its logo to emails; a card must be on file with Google, so a ₱0 budget alert is set.
+**Revisit if:** the free allowances run out, or wake-up time bothers parents. Moving hosts needs no rewrite.
+Replaces the "Host on Cloudflare with managed PostgreSQL" entry below.
 
 ## 2026-12-12: AI through Cloudflare AI Gateway, own key as fallback
 Q&A assistant and AI-drafted emails use Workers AI's free allowance first; when it runs out, AI Gateway switches to the owner's own API key. Template emails (confirmations, reminders, receipts) use no AI. Staff approve AI-drafted emails before they're sent.
 **Why:** free to start, with a paid backup so the assistant doesn't stop; human review protects the center's reputation.
 **Revisit if:** answer quality from the free models isn't good enough.
 
-## 2026-12-12: Host on Cloudflare with managed PostgreSQL
+## 2026-12-12: ~~Host on Cloudflare with managed PostgreSQL~~ (replaced the same day, see above)
 The React site and a routing Worker run on Cloudflare Workers; the C# API runs in Cloudflare Containers; files go to R2; email through Cloudflare Email Service. PostgreSQL runs on a managed service in Singapore (Neon or Supabase), because Cloudflare doesn't host PostgreSQL.
 **Why:** no server to maintain; Cloudflare also gives the domain, security and email in one place.
 **Trade-offs:** the container sleeps when idle (first request takes about 1 to 3 seconds), its disk is wiped on restart, and background jobs must be started by Cron Triggers.
@@ -30,7 +36,7 @@ Public booking pages, staff screens and the parent portal are one app with role-
 **Revisit if:** a feature needs something a phone browser cannot do.
 
 ## 2026-12-10: Stack
-React + TypeScript, ASP.NET Core (.NET 11), PostgreSQL. (Hosting: see the Cloudflare entry above.)
+React + TypeScript, ASP.NET Core (.NET 11), PostgreSQL. (Hosting: see the Cloud Run entry above.)
 **Why:** the developer's chosen languages.
 **Note:** .NET 11 is supported until November 2028, the same date as .NET 10.
 

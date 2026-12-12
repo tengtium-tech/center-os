@@ -9,7 +9,7 @@ What you decided:
 - React, C# API, PostgreSQL
 - To be sold to other franchisees later, so each customer's data is separate from day one
 - Tuition can be fixed, per class, or term/package
-- Runs on Cloudflare, with PostgreSQL on a managed service
+- Runs almost free: Google Cloud Run (server), Neon (database), Cloudflare Free (website, files, AI), Brevo (email)
 - AI answers parents' questions and drafts follow-up emails
 - The center is **not open yet**: no old records to import, and opening day is the first real deadline
 
@@ -34,11 +34,11 @@ Release D starts only after your sister's center has used A to C for real.
 | Database | PostgreSQL, the newest version the managed provider offers (18 locally) | No vendor-specific features, so the provider can be changed |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Mantine | Mantine supplies forms, dates and tables, so we don't build them |
 | Login | ASP.NET Core Identity with secure cookies | No tokens kept in the browser. Our own endpoints, because the built-in Identity API exposes open registration |
-| Background work | Cloudflare Cron Trigger calls protected API job endpoints; jobs tracked in a database table | The container sleeps when idle, so in-process timers can't be relied on |
+| Background work | Google Cloud Scheduler calls protected API job endpoints; jobs tracked in a database table | Cloud Run sleeps when idle, so in-process timers can't be relied on |
 | PDFs | Print-styled web pages | No PDF library |
-| Files | Private Cloudflare R2 bucket, served only through the API after a permission check | Container disk is wiped on restart; proof-of-payment images contain personal data |
-| Hosting | **Cloudflare:** a Worker serves the React build and forwards `/api` to the C# API running in **Cloudflare Containers** (linux/amd64 image). **PostgreSQL** on a managed service in Singapore (Neon or Supabase, chosen at Step 8) | One address, so no CORS; no server to maintain |
-| Email | Cloudflare Email Service via its REST API from the API (beta as of December 2026) | Domain is already on Cloudflare DNS |
+| Files | Private Cloudflare R2 bucket (S3-compatible API), served only through the API after a permission check | Cloud Run disk is temporary; first 10 GB free; proof-of-payment images contain personal data |
+| Hosting | **Google Cloud Run** (Singapore) runs the C# API container. **Neon** free tier (Singapore) hosts PostgreSQL. **Cloudflare Free:** a Worker serves the React build and forwards `/api` to Cloud Run | One address, so no CORS and simple cookies; no server to maintain; free at one center's volume |
+| Email | Brevo free plan (300 a day) via its API | Free; Cloudflare Email Sending needs the paid plan |
 | AI | Cloudflare AI Gateway: Workers AI free allowance first, then the owner's own API key when it runs out | Free to start; the gateway handles fallback, logging and spend limits |
 | Security edge | Cloudflare WAF, rate limiting, Turnstile on public forms | Protects the public booking page from spam and bots |
 | Local development | Docker Compose with PostgreSQL; API and web run locally | Same database engine as production |
@@ -47,13 +47,14 @@ One API project organized by feature. No microservices, mediator or repository l
 
 ```
 compose.yaml  .env.example        local development only
-cloudflare/      Worker (static site + /api forwarding + cron), wrangler config
+cloudflare/      Worker (static site + /api forwarding to Cloud Run), wrangler config
+Dockerfile       API container for Cloud Run
 src/Api/
   Program.cs
   Data/          AppDbContext, migrations, audit and tenant handling
   Features/      Auth, Families, Leads, Schedule, Attendance, Credits, Billing,
                  Inventory, Milestones, Portal, Payroll, Expenses, Exports, Assets, Ops, Platform
-  Jobs/          session generation, billing, reminders, AI drafts (run by cron calls)
+  Jobs/          session generation, billing, reminders, AI drafts (run by Cloud Scheduler calls)
 src/Web/src/
   features/      same names as the API
   app/           routes, layout, API client
@@ -144,11 +145,11 @@ This table prevents double compensation, where a family isn't charged and also g
 5. **Attendance and session log:** phone screen built to finish in 30 seconds: attendance, booklet, homework score, mastery, note
 6. **Make-up credits:** issue, book, expire, suspend a day
 7. **Billing:** all three plans, statements, cash and bank payments, proof upload, unpaid balances, CSV export
-8. **Go live:** Cloudflare account (Workers Paid), domain, Worker and container deploy from GitHub Actions, managed PostgreSQL in Singapore, R2 bucket, email domain setup, staging and production, backups, restore test, staff walkthrough
+8. **Go live:** domain on Cloudflare, Worker and Cloud Run deploy from GitHub Actions, Neon production database, R2 bucket, Brevo domain setup, Cloud Scheduler jobs, Google Cloud budget alert, staging and production, backups, restore test, staff walkthrough
 
-**Free stage (Steps 1 to 7):** everything runs on the developer's computer with the Neon free database; the owner tries it through a free Cloudflare Tunnel link. Made-up students only. No Cloudflare bill until the hosting test. See [costs.md](costs.md).
+**Building stage (Steps 1 to 7):** development on the developer's computer; a free test version on Cloud Run and Neon for the owner to try. Made-up students only. See [costs.md](costs.md).
 
-**Hosting test (start of Step 8, about a month before opening):** upgrade to Workers Paid, deploy a minimal .NET container to Cloudflare Containers and prove it reaches the managed PostgreSQL over TCP, wakes from sleep in an acceptable time, and runs a cron-triggered job. Cloudflare's docs don't confirm database TCP connections from containers, so if this fails we switch to "Cloudflare in front + server". The code is written so that switch doesn't change it: plain PostgreSQL, files and jobs behind small adapters, no Cloudflare-only APIs inside the C# API.
+**Hosting test (during Step 1, free):** deploy a minimal .NET container to Cloud Run in Singapore behind the Cloudflare Worker, connect to Neon, measure wake-up time after idle, run a Cloud Scheduler job, and confirm the month stays inside the free allowance (budget alert at ₱0). The code stays portable: one standard container, plain PostgreSQL, files and jobs behind small adapters, so moving to another host later needs no rewrite.
 
 **23. Automatic emails (Release A):** template emails triggered by events: inquiry received, assessment booked, statement ready, payment received. Unsubscribe link on anything that isn't a transaction
 
@@ -186,12 +187,10 @@ Every AI feature goes through AI Gateway: Workers AI first, the owner's own key 
 - Two-step login is available to owners from Release A and required in D.
 - Login lockout, form request-forgery protection, upload type and size limits, encrypted payment keys, no personal data in logs.
 - The managed database's own backups, plus a nightly encrypted database export to R2, kept 30 days. Up to one day of data could be lost if both fail; adjust if that's too much.
-- Secrets (database password, AI keys, payment keys) live in Cloudflare and GitHub secret storage, never in the repository.
+- Secrets (database password, AI keys, payment keys) live in Google Secret Manager, Cloudflare and GitHub secret storage, never in the repository.
 
 ## Running cost
-Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. Peso breakdown for the owner: [costs.md](costs.md).
-
-**Under review (12 December 2026):** a near-free live setup, about ₱56 a month: Cloudflare Free + Brevo free email + either Google Cloud Run with Neon free, or an Oracle Always Free server. Compared in [costs.md](costs.md) section 3. Decide before Step 8; nothing in Steps 1 to 7 depends on it. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
+About ₱56 a month for one center (the domain): Cloud Run, Neon, Cloudflare and Brevo free plans cover the rest. Costs rise only with growth: Neon paid plan, Brevo without logo, SMS, AI beyond the free allowance. Peso breakdown for the owner: [costs.md](costs.md). PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
 
 ## Needed from other people
 

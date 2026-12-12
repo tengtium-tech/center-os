@@ -2,7 +2,21 @@
 
 For the center owner. Monthly costs of **running** the system for one center; building it is not included.
 
-Prices checked **12 December 2026**, converted at **₱64 = US$1**. "About" means an estimate; check again before going live. Hosting choice is **not decided yet**: compare the options below.
+Prices checked **12 December 2026**, converted at **₱64 = US$1**. "About" means an estimate; check again before going live. 
+
+## Our setup (decided 12 December 2026)
+
+| Part | Service | Cost |
+|---|---|---|
+| Server (the C# system) | Google Cloud Run, Singapore | ₱0 (free allowance) |
+| Database | Neon free tier, Singapore | ₱0 |
+| Website, file storage, AI, spam protection | Cloudflare Free | ₱0 |
+| Email | Brevo free (300 a day) | ₱0 |
+| Reminders | Email and Viber copy (no SMS) | ₱0 |
+| Domain | Cloudflare Registrar | about ₱670 a year |
+| **Total** | | **about ₱56 a month** |
+
+Plus PayMongo fees only when parents pay online (section 4). The sections below show how we chose.
 
 ## 1. Every feature and what it needs
 
@@ -44,7 +58,7 @@ Most features are just screens and rules inside the system: once the server and 
 | **Server** (runs the C# system) | Everything | Cloudflare Containers, needs Cloudflare Paid: ₱320/month plan + about ₱200 to ₱650 usage | **Google Cloud Run** or **Oracle Cloud Always Free** (compared below) | Cloud Run: sleeps when idle, card required. Oracle: may reclaim idle servers, we maintain it |
 | **Database** (PostgreSQL) | Everything | Neon paid: about ₱650 to ₱1,300/month | **Neon free tier**, or **PostgreSQL on the Oracle server** | Neon free: small storage. On Oracle: we handle backups |
 | **Website hosting and address protection** | All screens | — | **Cloudflare Free** (already set up) | — |
-| **Secure link to the server** | Connects the website to the server without exposing it | — | **Cloudflare Tunnel** (free) | Needs a domain on Cloudflare |
+| **Link between website and server** | Sends the website's requests to the server under one address | — | **Cloudflare Worker** (free, 100,000 requests a day) | — |
 | **Email** | Invites, password resets, statements, reminders | Cloudflare Email Sending (needs Paid plan; 3,000/month included) | **Brevo free**: 300 emails a day | "Sent with Brevo" logo in emails; removing it is about ₱580/month |
 | **File storage** | Payment proofs, backups, SOPs | — | **Cloudflare R2**: first 10 GB free | Asks for a payment method to turn on |
 | **Scheduled jobs** | Billing run, credit expiry, reminders | Cloudflare Cron with Containers | **Built into the server** on Oracle (always on) | — |
@@ -90,8 +104,8 @@ Most features are just screens and rules inside the system: once the server and 
 One center sends roughly 20 to 50 emails on a normal day and up to about 150 on statement day, so **Brevo free** fits; Resend fits if statements are sent over two days.
 
 **Cheapest setups that keep C# and PostgreSQL:**
-- **Google Cloud Run** (server) + **Neon free** (database) + Cloudflare Free (website, file storage, AI, spam protection) + Brevo free (email). No server to maintain; sleeps when idle.
-- **Oracle free server** (server and database) + Cloudflare Free + Brevo free. Always on; we maintain it.
+- ✅ **Chosen: Google Cloud Run** (server) + **Neon free** (database) + Cloudflare Free (website, file storage, AI, spam protection) + Brevo free (email). No server to maintain; sleeps when idle.
+- Alternative: **Oracle free server** (server and database) + Cloudflare Free + Brevo free. Always on; we maintain it.
 
 Either way: **about ₱56 a month** (the domain), plus PayMongo fees only when parents pay online.
 
@@ -113,8 +127,8 @@ Sending the money to the center's bank: ₱10 per payout.
 
 ## 5. While building (now until opening)
 
-**₱0.** The system runs on the developer's computer; the owner tries it through a free Cloudflare Tunnel link while that computer is on.
-- **Made-up students only** while it runs on a personal computer.
+**₱0.** The developer builds on their own computer; a free test version on Cloud Run and Neon lets the owner try it from her phone at any time.
+- **Made-up students only** in the test version.
 - Email during testing goes only to our own test inboxes.
 - Nothing can take real payments yet.
 
