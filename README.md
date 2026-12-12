@@ -14,14 +14,14 @@ Management system for a learning center franchise in the Philippines: leads, cla
 
 ## Stack
 
-React + TypeScript (Vite, Mantine) · ASP.NET Core on .NET 11 · PostgreSQL 18 · Docker Compose with Caddy
+React + TypeScript (Vite, Mantine) · ASP.NET Core on .NET 11 · PostgreSQL · Hosted on Cloudflare (Workers, Containers, R2, Email Service, AI Gateway) with managed PostgreSQL in Singapore
 
 ## How work happens
 
 1. Every task is a GitHub issue, grouped into milestones **Release A to D**.
 2. Issues labelled `needs-decision` wait on an answer from the owner, accountant or franchisor.
 3. One branch and pull request per issue. Tests must pass before merging to `main`.
-4. Every merge to `main` updates the test version (staging). Tagged releases go to the live server after a backup.
+4. Every merge to `main` updates the test version (staging). Tagged releases go to production on Cloudflare after a database backup.
 
 ## Rules
 

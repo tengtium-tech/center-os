@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was decided, why, and what would change it.
 
+## 2026-12-12: AI through Cloudflare AI Gateway, own key as fallback
+Q&A assistant and AI-drafted emails use Workers AI's free allowance first; when it runs out, AI Gateway switches to the owner's own API key. Template emails (confirmations, reminders, receipts) use no AI. Staff approve AI-drafted emails before they're sent.
+**Why:** free to start, with a paid backup so the assistant doesn't stop; human review protects the center's reputation.
+**Revisit if:** answer quality from the free models isn't good enough.
+
+## 2026-12-12: Host on Cloudflare with managed PostgreSQL
+The React site and a routing Worker run on Cloudflare Workers; the C# API runs in Cloudflare Containers; files go to R2; email through Cloudflare Email Service. PostgreSQL runs on a managed service in Singapore (Neon or Supabase), because Cloudflare doesn't host PostgreSQL.
+**Why:** no server to maintain; Cloudflare also gives the domain, security and email in one place.
+**Trade-offs:** the container sleeps when idle (first request takes about 1 to 3 seconds), its disk is wiped on restart, and background jobs must be started by Cron Triggers.
+**Revisit if:** the Step 1 hosting test shows the container can't reach PostgreSQL reliably. Then use "Cloudflare in front + one server".
+Replaces the earlier "Docker Compose on one small server" hosting choice.
+
 ## 2026-12-12: GitHub for everything; no Slack or Jira
 Code, tasks, rules and deployments live in this repository. Conversations with the center owner stay on Messenger or Viber; any decision made there is copied here.
 **Why:** two people do not need a team chat or a separate tracker.
@@ -12,8 +24,8 @@ Public booking pages, staff screens and the parent portal are one app with role-
 **Revisit if:** a feature needs something a phone browser cannot do.
 
 ## 2026-12-10: Stack
-React + TypeScript, ASP.NET Core (.NET 11), PostgreSQL 18, Docker Compose on one small cloud server.
-**Why:** the developer's chosen languages; one server keeps cost and upkeep low.
+React + TypeScript, ASP.NET Core (.NET 11), PostgreSQL. (Hosting: see the Cloudflare entry above.)
+**Why:** the developer's chosen languages.
 **Note:** .NET 11 is supported until November 2028, the same date as .NET 10.
 
 ## 2026-12-10: Multi-tenant from day one

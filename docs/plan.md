@@ -9,7 +9,8 @@ What you decided:
 - React, C# API, PostgreSQL
 - To be sold to other franchisees later, so each customer's data is separate from day one
 - Tuition can be fixed, per class, or term/package
-- Runs on a small cloud server
+- Runs on Cloudflare, with PostgreSQL on a managed service
+- AI answers parents' questions and drafts follow-up emails
 - The center is **not open yet**: no old records to import, and opening day is the first real deadline
 
 The whole system is planned here, but built in four releases. Each release is usable by itself.
@@ -30,24 +31,29 @@ Release D starts only after your sister's center has used A to C for real.
 | Part | Choice | Reason |
 |---|---|---|
 | API | ASP.NET Core on .NET 11, EF Core 11, Npgsql provider 11.0.0 | SDK 11 is already installed; provider 11.0.0 is published |
-| Database | PostgreSQL 18 | Matches the version on this PC |
+| Database | PostgreSQL, the newest version the managed provider offers (18 locally) | No vendor-specific features, so the provider can be changed |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Mantine | Mantine supplies forms, dates and tables, so we don't build them |
 | Login | ASP.NET Core Identity with secure cookies | No tokens kept in the browser. Our own endpoints, because the built-in Identity API exposes open registration |
-| Background work | .NET `BackgroundService` plus a database job table | No extra queue or service |
+| Background work | Cloudflare Cron Trigger calls protected API job endpoints; jobs tracked in a database table | The container sleeps when idle, so in-process timers can't be relied on |
 | PDFs | Print-styled web pages | No PDF library |
-| Files | Private folder on the server, served only after a permission check | Proof-of-payment images contain personal data |
-| Hosting | Docker Compose: Caddy (HTTPS), API, PostgreSQL | The API also serves the React build, so there's one address and no CORS |
+| Files | Private Cloudflare R2 bucket, served only through the API after a permission check | Container disk is wiped on restart; proof-of-payment images contain personal data |
+| Hosting | **Cloudflare:** a Worker serves the React build and forwards `/api` to the C# API running in **Cloudflare Containers** (linux/amd64 image). **PostgreSQL** on a managed service in Singapore (Neon or Supabase, chosen at Step 8) | One address, so no CORS; no server to maintain |
+| Email | Cloudflare Email Service via its REST API from the API (beta as of December 2026) | Domain is already on Cloudflare DNS |
+| AI | Cloudflare AI Gateway: Workers AI free allowance first, then the owner's own API key when it runs out | Free to start; the gateway handles fallback, logging and spend limits |
+| Security edge | Cloudflare WAF, rate limiting, Turnstile on public forms | Protects the public booking page from spam and bots |
+| Local development | Docker Compose with PostgreSQL; API and web run locally | Same database engine as production |
 
 One API project organized by feature. No microservices, mediator or repository layers.
 
 ```
-compose.yaml  Caddyfile  .env.example
+compose.yaml  .env.example        local development only
+cloudflare/      Worker (static site + /api forwarding + cron), wrangler config
 src/Api/
   Program.cs
   Data/          AppDbContext, migrations, audit and tenant handling
   Features/      Auth, Families, Leads, Schedule, Attendance, Credits, Billing,
                  Inventory, Milestones, Portal, Payroll, Expenses, Exports, Assets, Ops, Platform
-  Jobs/          session generation, billing, reminders
+  Jobs/          session generation, billing, reminders, AI drafts (run by cron calls)
 src/Web/src/
   features/      same names as the API
   app/           routes, layout, API client
@@ -138,7 +144,11 @@ This table prevents double compensation, where a family isn't charged and also g
 5. **Attendance and session log:** phone screen built to finish in 30 seconds: attendance, booklet, homework score, mastery, note
 6. **Make-up credits:** issue, book, expire, suspend a day
 7. **Billing:** all three plans, statements, cash and bank payments, proof upload, unpaid balances, CSV export
-8. **Go live:** server, HTTPS, backups, restore test, staff walkthrough
+8. **Go live:** Cloudflare account (Workers Paid), domain, Worker and container deploy from GitHub Actions, managed PostgreSQL in Singapore, R2 bucket, email domain setup, staging and production, backups, restore test, staff walkthrough
+
+**Hosting test (during Step 1):** deploy a minimal .NET container to Cloudflare Containers and prove it reaches the managed PostgreSQL over TCP, wakes from sleep in an acceptable time, and runs a cron-triggered job. Cloudflare's docs don't confirm database TCP connections from containers, so if this fails we switch to "Cloudflare in front + server" before building further.
+
+**23. Automatic emails (Release A):** template emails triggered by events: inquiry received, assessment booked, statement ready, payment received. Unsubscribe link on anything that isn't a transaction
 
 ### Release B: smoother operations
 9. **Worksheet stock:** SKUs by level and topic, stock movements, reorder alerts. The weekly packing list comes from the schedule and each student's next booklet; marking it packed deducts stock
@@ -160,14 +170,24 @@ This table prevents double compensation, where a family isn't charged and also g
 21. **Hardening:** row-level security, required two-step login for owners and operator, per-customer restore, load test, outside security review
 22. **Branding:** neutral product name and each customer's own logo. No S.A.M trademark or worksheet content in the product
 
+### Automation and AI
+Every AI feature goes through AI Gateway: Workers AI first, the owner's own key as fallback. A monthly AI budget per franchisee; when it's reached, AI features pause and template emails keep working. AI never sees student records unless the feature needs them, and parents consent to it.
+
+24. **FAQ manager (Release B):** the owner writes and edits the questions and answers the assistant may use: ages, levels, prices, schedule, location
+25. **Q&A assistant (Release B):** chat on the public booking page. Answers only from the FAQ, shows open assessment times and books one through the normal booking function, hands over to staff when unsure, saves the chat on the lead. No access to student records
+26. **AI-drafted lead emails (Release B):** after an assessment, and for lost leads after a set time. Staff review and press Send
+27. **Progress summaries (Release C):** a month of session logs turned into a short parent update. Trainer approves before sending
+28. **Messenger assistant (Release C):** the same assistant on the center's Facebook page. Needs Meta app review
+
 ## Security and privacy
 - Collect only needed child data. Record guardian consent and its date. Staff can export or erase a child's record, except financial records that must be kept.
 - Two-step login is available to owners from Release A and required in D.
 - Login lockout, form request-forgery protection, upload type and size limits, encrypted payment keys, no personal data in logs.
-- Encrypted nightly backup of the database and files to a **different** provider, kept 30 days. Up to one day of data could be lost; adjust if that's too much.
+- The managed database's own backups, plus a nightly encrypted database export to R2, kept 30 days. Up to one day of data could be lost if both fail; adjust if that's too much.
+- Secrets (database password, AI keys, payment keys) live in Cloudflare and GitHub secret storage, never in the repository.
 
 ## Running cost
-Expect a server, domain, off-site backup and email service, plus SMS by the message. My rough estimate is US$15 to 40 a month before SMS; confirm current prices when choosing a provider. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
+Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
 
 ## Needed from other people
 
