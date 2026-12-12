@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # shortcut: steps skip until the projects exist (Step 1); remove the ifs then
+      - id: has
+        run: echo "api=$([ -n "$(find src -name '*.csproj' 2>/dev/null)" ] && echo yes)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.api == 'yes'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - if: steps.has.outputs.api == 'yes'
+        run: dotnet test --configuration Release
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: has
+        run: echo "web=$([ -f src/Web/package.json ] && echo yes)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.web == 'yes'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Web/package-lock.json
+      - if: steps.has.outputs.web == 'yes'
+        working-directory: src/Web
+        run: npm ci && npm run build && npm test --if-present
