@@ -9,6 +9,7 @@ Management system for a learning center franchise in the Philippines: leads, cla
 | File | What it is | Who reads it |
 |---|---|---|
 | [docs/rules.md](docs/rules.md) | How the center works: classes, credits, tuition | Center owner confirms; code follows it |
+| [docs/costs.md](docs/costs.md) | Monthly running costs in pesos | Center owner |
 | [docs/decisions.md](docs/decisions.md) | Decisions made and why | Everyone |
 | [docs/plan.md](docs/plan.md) | Full system plan and build order | Developer |
 

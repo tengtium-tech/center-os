@@ -187,7 +187,7 @@ Every AI feature goes through AI Gateway: Workers AI first, the owner's own key 
 - Secrets (database password, AI keys, payment keys) live in Cloudflare and GitHub secret storage, never in the repository.
 
 ## Running cost
-Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
+Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. Peso breakdown for the owner: [costs.md](costs.md). PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
 
 ## Needed from other people
 
