@@ -146,7 +146,9 @@ This table prevents double compensation, where a family isn't charged and also g
 7. **Billing:** all three plans, statements, cash and bank payments, proof upload, unpaid balances, CSV export
 8. **Go live:** Cloudflare account (Workers Paid), domain, Worker and container deploy from GitHub Actions, managed PostgreSQL in Singapore, R2 bucket, email domain setup, staging and production, backups, restore test, staff walkthrough
 
-**Hosting test (during Step 1):** deploy a minimal .NET container to Cloudflare Containers and prove it reaches the managed PostgreSQL over TCP, wakes from sleep in an acceptable time, and runs a cron-triggered job. Cloudflare's docs don't confirm database TCP connections from containers, so if this fails we switch to "Cloudflare in front + server" before building further.
+**Free stage (Steps 1 to 7):** everything runs on the developer's computer with the Neon free database; the owner tries it through a free Cloudflare Tunnel link. Made-up students only. No Cloudflare bill until the hosting test. See [costs.md](costs.md).
+
+**Hosting test (start of Step 8, about a month before opening):** upgrade to Workers Paid, deploy a minimal .NET container to Cloudflare Containers and prove it reaches the managed PostgreSQL over TCP, wakes from sleep in an acceptable time, and runs a cron-triggered job. Cloudflare's docs don't confirm database TCP connections from containers, so if this fails we switch to "Cloudflare in front + server". The code is written so that switch doesn't change it: plain PostgreSQL, files and jobs behind small adapters, no Cloudflare-only APIs inside the C# API.
 
 **23. Automatic emails (Release A):** template emails triggered by events: inquiry received, assessment booked, statement ready, payment received. Unsubscribe link on anything that isn't a transaction
 
@@ -187,7 +189,9 @@ Every AI feature goes through AI Gateway: Workers AI first, the owner's own key 
 - Secrets (database password, AI keys, payment keys) live in Cloudflare and GitHub secret storage, never in the repository.
 
 ## Running cost
-Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. Peso breakdown for the owner: [costs.md](costs.md). PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
+Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. Peso breakdown for the owner: [costs.md](costs.md).
+
+**Under review (12 December 2026):** a near-free live setup, Cloudflare Free + Oracle Always Free server + Brevo free email, about ₱56 a month. Compared in [costs.md](costs.md) section 3. Decide before Step 8; nothing in Steps 1 to 7 depends on it. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
 
 ## Needed from other people
 

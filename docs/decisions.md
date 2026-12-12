@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, why, and what would change it.
 
+## 2026-12-12: Free until just before opening
+Build and test on the developer's computer with free services (Neon free tier, Cloudflare Free plan and Tunnel, free AI allowance). The paid Cloudflare plan starts with the hosting test at the start of Step 8, about a month before opening.
+**Why:** nothing is spent before the system is ready.
+**Trade-off:** the hosting test moves from Step 1 to Step 8, so a Cloudflare problem would show up later. The code stays portable so a switch to "Cloudflare in front + server" doesn't require rewriting it.
+**Open:** whether the live system also stays free (Cloudflare Free + Oracle Always Free + Brevo, about ₱56 a month) instead of Cloudflare Paid. Options compared in [costs.md](costs.md); decide before Step 8.
+
 ## 2026-12-12: AI through Cloudflare AI Gateway, own key as fallback
 Q&A assistant and AI-drafted emails use Workers AI's free allowance first; when it runs out, AI Gateway switches to the owner's own API key. Template emails (confirmations, reminders, receipts) use no AI. Staff approve AI-drafted emails before they're sent.
 **Why:** free to start, with a paid backup so the assistant doesn't stop; human review protects the center's reputation.
