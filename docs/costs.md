@@ -41,7 +41,7 @@ Most features are just screens and rules inside the system: once the server and 
 
 | Building block | Used for | Paid option | Free option | Free limit or risk |
 |---|---|---|---|---|
-| **Server** (runs the C# system) | Everything | Cloudflare Containers, needs Cloudflare Paid: ₱320/month plan + about ₱200 to ₱650 usage | **Oracle Cloud Always Free** server | Oracle may reclaim a server it considers idle; no capacity guarantee; we maintain it ourselves |
+| **Server** (runs the C# system) | Everything | Cloudflare Containers, needs Cloudflare Paid: ₱320/month plan + about ₱200 to ₱650 usage | **Google Cloud Run** or **Oracle Cloud Always Free** (compared below) | Cloud Run: sleeps when idle, card required. Oracle: may reclaim idle servers, we maintain it |
 | **Database** (PostgreSQL) | Everything | Neon paid: about ₱650 to ₱1,300/month | **Neon free tier**, or **PostgreSQL on the Oracle server** | Neon free: small storage. On Oracle: we handle backups |
 | **Website hosting and address protection** | All screens | — | **Cloudflare Free** (already set up) | — |
 | **Secure link to the server** | Connects the website to the server without exposing it | — | **Cloudflare Tunnel** (free) | Needs a domain on Cloudflare |
@@ -67,10 +67,35 @@ Most features are just screens and rules inside the system: once the server and 
 | Region | Global | Oracle home region, chosen once at sign-up (pick Singapore) | Singapore database |
 | **Monthly cost** | **about ₱56** (domain) | **about ₱56** (domain) | **about ₱1,250 to ₱2,500** |
 
-**Cheapest setup that keeps C# and PostgreSQL:** Cloudflare Free (website, tunnel, file storage, AI, spam protection) + Oracle Always Free server (C# system, PostgreSQL, scheduled jobs) + Brevo free email + reminders by email and Viber instead of SMS + a domain.
-**Total: about ₱670 a year (₱56 a month)**, plus PayMongo fees only when parents pay online.
+### Free places to run the C# server
 
-Moving later from the free setup to Cloudflare Paid needs no rewrite: the system uses plain PostgreSQL and standard building blocks.
+| Host | Free allowance | Sleeps when idle? | Singapore? | Fit for the center |
+|---|---|---|---|---|
+| **Google Cloud Run** | Each month: 2 million requests and 180,000 CPU-seconds (far more than one center uses) | Yes; first visit after idle takes a few seconds | Yes (free allowance priced at US rates; check) | **Good.** Runs our container as is. Needs a card on file; set a budget alert at ₱0 |
+| **Oracle Cloud Always Free** | A whole server, about 2 CPUs and 12 GB memory | No, always on | Yes, if chosen as home region at sign-up | **Good**, but we maintain the server; Oracle may reclaim idle servers |
+| **Render** | 750 hours a month | Yes, after 15 minutes; waking takes about 1 minute | Yes | **Weak.** Parents would wait a minute; free database expires after 30 days |
+| **Koyeb** | 1 small instance (0.1 CPU, 512 MB) | Yes, after 1 hour | Not confirmed | **Weak.** Too small for the C# server |
+| **Azure App Service F1** | 60 CPU minutes a day | Yes | Yes | **No.** Stops when the daily limit is hit; no custom domain; not for production |
+| **Railway** | Free plan: US$1 of usage a month | Yes | Not confirmed | **No.** Too little; the real plan is Hobby at about ₱320/month |
+| **Vercel** | Hobby plan | Yes, after 5 minutes | — | **No.** Hobby is for non-commercial use only; C# only through a container option still in beta |
+
+### Free email services
+
+| Service | Free allowance | Catch |
+|---|---|---|
+| **Brevo** | 300 emails a day | "Sent with Brevo" logo; removing it is about ₱580/month |
+| **Resend** | 3,000 emails a month, at most 100 a day | 100 a day can run out on statement day for a larger center |
+| Cloudflare Email Sending | Only on the Paid plan | — |
+
+One center sends roughly 20 to 50 emails on a normal day and up to about 150 on statement day, so **Brevo free** fits; Resend fits if statements are sent over two days.
+
+**Cheapest setups that keep C# and PostgreSQL:**
+- **Google Cloud Run** (server) + **Neon free** (database) + Cloudflare Free (website, file storage, AI, spam protection) + Brevo free (email). No server to maintain; sleeps when idle.
+- **Oracle free server** (server and database) + Cloudflare Free + Brevo free. Always on; we maintain it.
+
+Either way: **about ₱56 a month** (the domain), plus PayMongo fees only when parents pay online.
+
+Reminders go by email and Viber instead of SMS to stay free. Moving later from any free setup to a paid one needs no rewrite: the system is one standard container with plain PostgreSQL.
 
 ## 4. Online payment fees (PayMongo)
 
@@ -102,12 +127,16 @@ Checked in the Cloudflare account on 12 December 2026:
 | Cloudflare account | Exists, **Free** plan |
 | Domain | None yet |
 | File storage (R2) | Not turned on |
-| Databases, Oracle account, Brevo account | None yet |
+| Databases, Google Cloud or Oracle account, Brevo account | None yet |
 
 ## Sources
 
 - Cloudflare: Workers plans page in the dashboard (12 December 2026), [Containers pricing](https://developers.cloudflare.com/containers/pricing/), [Email Service pricing](https://developers.cloudflare.com/email-service/platform/pricing/), [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 - Oracle Always Free: [2026 limits guide](https://www.epifive.com/blog/oracle-cloud-always-free-tier-what-you-get), [allowance cut](https://unixgaming.org/oracle-cloud-free-tier-vs-aws-gcp-game-servers-2026/), [idle reclaim rules](https://leanopstech.com/blog/oracle-cloud-always-free-limits/)
+- Google Cloud Run: [pricing](https://cloud.google.com/run/pricing), [free tier summary](https://www.usage.ai/blogs/gcp/cloud-run-pricing/)
+- Render: [free tier](https://render.com/articles/platforms-with-a-real-free-tier-for-developers-in-2026), [sleep and wake time](https://gregale.dev/articles/does-render-free-tier-sleep)
+- Koyeb: [free tier](https://www.srvrlss.io/provider/koyeb/) · Azure: [App Service pricing](https://azure.microsoft.com/en-us/pricing/details/app-service/windows/)
+- Railway: [plans](https://docs.railway.com/pricing/plans) · Vercel: [ASP.NET Core with Docker](https://vercel.com/kb/guide/dot-net-asp-net-on-vercel-with-docker)
 - Neon: [pricing summary](https://www.jetadmin.io/blog/neon-pricing/), [pricing guide](https://selfhost.dev/blog/neon-pricing-cost-of-serverless-postgres/)
 - Brevo: [free plan limits](https://www.fastlancer.org/en/fastlancer-blog/brevo-review/), [Brevo vs Resend](https://aisend.app/compare/resend-vs-brevo)
 - Semaphore SMS: [FAQ](https://semaphore.co/faq)

@@ -191,7 +191,7 @@ Every AI feature goes through AI Gateway: Workers AI first, the owner's own key 
 ## Running cost
 Cloudflare Workers Paid is US$5 a month and includes some container, email and storage usage; the managed PostgreSQL plan, domain, SMS and AI beyond the free allowance are extra. Check current prices at Step 8, since the bill depends on how long the container stays awake. Peso breakdown for the owner: [costs.md](costs.md).
 
-**Under review (12 December 2026):** a near-free live setup, Cloudflare Free + Oracle Always Free server + Brevo free email, about ₱56 a month. Compared in [costs.md](costs.md) section 3. Decide before Step 8; nothing in Steps 1 to 7 depends on it. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
+**Under review (12 December 2026):** a near-free live setup, about ₱56 a month: Cloudflare Free + Brevo free email + either Google Cloud Run with Neon free, or an Oracle Always Free server. Compared in [costs.md](costs.md) section 3. Decide before Step 8; nothing in Steps 1 to 7 depends on it. PayMongo's published fees are percentage-based with no monthly fee (about 1.34% QR Ph, 1.79% Maya, 2.23% GCash, before VAT, as of September 2026).
 
 ## Needed from other people
 
