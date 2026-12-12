@@ -4,6 +4,30 @@ Management system for a learning center franchise in the Philippines: leads, cla
 
 **Status:** planning. No application code yet.
 
+## Scope
+
+### Built in this project
+One web app with three parts, sharing one server and one database:
+
+| Part | Who uses it | Features |
+|---|---|---|
+| Public pages | Parents finding the center | Inquiry form, free assessment booking, AI Q&A assistant |
+| Staff system | Owner, front desk, trainers | Leads, families and students, schedule, attendance, session log, make-up credits, billing and payments, stock, payroll, expenses, reports |
+| Parent portal | Enrolled families | Progress, credits, statements, proof-of-payment upload |
+
+Full feature list: [docs/costs.md](docs/costs.md) section 1. Build order: the GitHub issues and [docs/plan.md](docs/plan.md).
+
+### Not built in this project
+These are separate. The system links to them or uses them, but we don't build them. Their costs are already in [docs/costs.md](docs/costs.md).
+
+| Separate system | What it is | How this project connects | Cost |
+|---|---|---|---|
+| Marketing website | Home page, program, photos, FAQ | Links to our booking page. Check first whether S.A.M provides one | ₱0 if built on Cloudflare Free, or S.A.M's page |
+| Facebook page and ads | Where parents find the center | Posts and ads link to our booking page | Page free; ads are the owner's marketing budget |
+| S.A.M HQ portal | Franchisor's official student system | CSV import and export (Release C) | Part of the franchise agreement |
+| BIR invoices and bookkeeping | Registered invoices; the accountant's books and tax filing | We record invoice numbers and export CSV for the accountant | Accountant's fee, outside this project |
+| Hosting and outside services | Google Cloud Run, Neon, Cloudflare, Brevo, PayMongo, Semaphore | The system runs on them or calls them | About ₱56 a month plus PayMongo fees per payment |
+
 ## Documents
 
 | File | What it is | Who reads it |

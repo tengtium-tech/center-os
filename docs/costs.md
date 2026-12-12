@@ -18,6 +18,15 @@ Prices checked **12 December 2026**, converted at **₱64 = US$1**. "About" mean
 
 Plus PayMongo fees only when parents pay online (section 4). The sections below show how we chose.
 
+### Separate systems (not built in this project)
+
+| Separate system | Cost |
+|---|---|
+| Marketing website (if needed; check first whether S.A.M provides one) | ₱0 on Cloudflare Free, same domain |
+| Facebook page | ₱0; ads come from the owner's marketing budget |
+| S.A.M HQ portal | Covered by the franchise agreement |
+| BIR invoices, bookkeeping, tax filing | The accountant's fee |
+
 ## 1. Every feature and what it needs
 
 Most features are just screens and rules inside the system: once the server and database exist, they cost nothing extra. Only a few features need an outside service.

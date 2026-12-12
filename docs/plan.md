@@ -231,3 +231,5 @@ Pick a permanent project folder, create the Git repository and build **Step 1 on
 
 ## Left out on purpose
 Native phone apps, official BIR invoice issuing, statutory payroll, automatic Viber at first, and live HQ connection. Each can be added later without restructuring.
+
+Separate systems this project links to but doesn't build (marketing website, Facebook page, S.A.M HQ portal, the accountant's books) are listed with their costs in the [README](../README.md#not-built-in-this-project) and [costs.md](costs.md).
